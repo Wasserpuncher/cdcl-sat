@@ -101,7 +101,7 @@ minutes on its own — it is not a quick command.)
 That is *pure Python*. MiniSat does 200 variables in single-digit milliseconds and
 this is not a competitor to anything — a real solver is C++ and thirty years of
 tuning. What it is, is complete and correct and
-<!-- readme-check: 981 = cat cdcl/*.py | wc -l --> 981 lines you can read.
+<!-- readme-check: 988 = cat cdcl/*.py | wc -l --> 988 lines you can read.
 
 ## The ceiling, which is a theorem
 
@@ -127,7 +127,7 @@ program do: bump into a theorem.
 
 ```console
 $ python -m pytest -q
-209 passed
+217 passed
 ```
 
 The solver is checked against an oracle that cannot be wrong: **brute force**,
