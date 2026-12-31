@@ -61,20 +61,23 @@ def parse(text: str) -> CNF:
     num_vars = 0
     clauses: list[list[int]] = []
     current: list[int] = []
-    seen_header = False
+    expected_clauses = None
 
     for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("c"):
             continue
         if line.startswith("p"):
+            if expected_clauses is not None:
+                raise ValueError("duplicate 'p cnf' header")
             parts = line.split()
-            if len(parts) < 4 or parts[1] != "cnf":
+            if len(parts) != 4 or parts[:2] != ["p", "cnf"]:
                 raise ValueError(f"bad header: {line!r}")
-            num_vars = int(parts[2])
-            seen_header = True
+            num_vars, expected_clauses = map(int, parts[2:])
+            if num_vars < 0 or expected_clauses < 0:
+                raise ValueError("negative count in 'p cnf' header")
             continue
-        if not seen_header:
+        if expected_clauses is None:
             raise ValueError("clause before 'p cnf' header")
         for token in line.split():
             value = int(token)
@@ -87,7 +90,11 @@ def parse(text: str) -> CNF:
                         f"literal {value} exceeds the declared {num_vars} variables")
                 current.append(lit_from_dimacs(value))
 
+    if expected_clauses is None:
+        raise ValueError("missing 'p cnf' header")
     if current:
         raise ValueError("last clause is not terminated by 0")
+    if len(clauses) != expected_clauses:
+        raise ValueError(f"expected {expected_clauses} clauses, got {len(clauses)}")
 
     return CNF(num_vars=num_vars, clauses=clauses)
