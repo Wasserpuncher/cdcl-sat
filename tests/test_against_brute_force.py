@@ -68,6 +68,18 @@ def test_agrees_on_other_clause_widths(k, seed):
 
 
 class TestEdgeCases:
+    @pytest.mark.parametrize("text", [
+        "", "c no header", "p cnf 1 1\np cnf 1 0", "p cnf 2 2\n1 0",
+        "p cnf 1 0\n1 0", "p cnf 1 -1", "p cnf -1 0",
+    ])
+    def test_invalid_dimacs_header_or_count(self, text):
+        with pytest.raises(ValueError):
+            parse(text)
+
+    def test_declared_clause_count(self):
+        assert parse("p cnf 0 0").num_clauses == 0
+        assert parse("p cnf 2 2\n1\n-2 0 0").num_clauses == 2
+
     def test_empty_formula_is_trivially_satisfiable(self):
         cnf = CNF(num_vars=3, clauses=[])
         model, _, _ = solve(cnf)
